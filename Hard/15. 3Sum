@@ -1,0 +1,61 @@
+#include <stdlib.h>
+
+static int cmpInt3Sum(const void* a, const void* b) {
+    int x = *(const int*)a;
+    int y = *(const int*)b;
+    return (x > y) - (x < y);
+}
+
+/**
+ * Return an array of arrays of size *returnSize.
+ * The sizes of the arrays are returned as *returnColumnSizes array.
+ * Note: Both returned array and *columnSizes array must be malloced, assume caller calls free().
+ */
+int** threeSum(int* nums, int numsSize, int* returnSize, int** returnColumnSizes) {
+    *returnSize = 0;
+    *returnColumnSizes = NULL;
+    if (numsSize < 3) return NULL;
+
+    qsort(nums, numsSize, sizeof(int), cmpInt3Sum);
+
+    int capacity = 64;
+    int** ans = (int**)malloc(capacity * sizeof(int*));
+    *returnColumnSizes = (int*)malloc(capacity * sizeof(int));
+
+    for (int i = 0; i < numsSize - 2; i++) {
+        if (nums[i] > 0) break;
+        if (i > 0 && nums[i] == nums[i - 1]) continue;
+
+        int left = i + 1;
+        int right = numsSize - 1;
+
+        while (left < right) {
+            long long sum = (long long)nums[i] + nums[left] + nums[right];
+            if (sum == 0) {
+                if (*returnSize == capacity) {
+                    capacity *= 2;
+                    ans = (int**)realloc(ans, capacity * sizeof(int*));
+                    *returnColumnSizes = (int*)realloc(*returnColumnSizes, capacity * sizeof(int));
+                }
+                int* triplet = (int*)malloc(3 * sizeof(int));
+                triplet[0] = nums[i];
+                triplet[1] = nums[left];
+                triplet[2] = nums[right];
+                ans[*returnSize] = triplet;
+                (*returnColumnSizes)[*returnSize] = 3;
+                (*returnSize)++;
+
+                int curLeft = nums[left];
+                int curRight = nums[right];
+                while (left < right && nums[left] == curLeft) left++;
+                while (left < right && nums[right] == curRight) right--;
+            } else if (sum < 0) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+    }
+
+    return ans;
+}
