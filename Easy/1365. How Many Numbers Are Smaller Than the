@@ -1,0 +1,20 @@
+int* smallerNumbersThanCurrent(int* nums, int numsSize, int* returnSize) {
+    *returnSize = numsSize;
+    int* ans = (int*)malloc(numsSize * sizeof(int));
+    if (!ans) return NULL;
+
+    int freq[101] = {0};
+    for (int i = 0; i < numsSize; i++) {
+        freq[nums[i]]++;
+    }
+
+    int prefix[101] = {0};
+    for (int val = 1; val <= 100; val++) {
+        prefix[val] = prefix[val - 1] + freq[val - 1];
+    }
+
+    for (int i = 0; i < numsSize; i++) {
+        ans[i] = prefix[nums[i]];
+    }
+    return ans;
+}
